@@ -17,6 +17,50 @@ the manifest, or one that has no section in this file.
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-15
+
+The server can ask for a password before it shows the desktop, and it no
+longer listens beyond this Mac without one. That second part is a breaking
+change: **`--bind-addr 0.0.0.0` without a password now refuses to start**,
+which is why this is 0.2.0 and not 0.1.3.
+
+### Added
+
+- **A password before the desktop.** `--auth-user NAME` (or `auth_user` in the
+  configuration file) turns on Network Level Authentication: the client gives
+  the user name and password through CredSSP before any picture is sent. It is
+  one RDP account, not your macOS account (F-101.1 … F-101.3).
+- `mac-rdp-server --auth-user NAME --set-password` stores the password in the
+  Keychain, reading it without echo from a terminal or as one line from
+  standard input, and exits. An empty password is refused. There is no flag
+  that takes the password itself, and the configuration file cannot hold it
+  (F-101.5 … F-101.9).
+- Every accepted login gives an `info` line with the client address and user
+  name, every rejected one a `warn` line with the reason, and the startup line
+  says `auth=nla user=NAME` or `auth=none`. The password is not logged at any
+  level, `trace` included (F-101.13 … F-101.16).
+
+### Changed
+
+- **Any address other than loopback requires a password.** Without
+  `--auth-user` the server exits with an error naming both ways out: set a
+  password, or listen on `127.0.0.1`. On loopback nothing changes, and no
+  password is needed (F-101.4, F-101.10 … F-101.12).
+- A user name with no password in the Keychain is also an error, with a
+  different message, so a deleted Keychain item never silently turns
+  authentication off (F-101.11).
+- With a password set, FreeRDP needs `/u:NAME` and no longer `-nla`.
+
+### Known limitations
+
+- **The first start with a password shows a Keychain dialog.** Click
+  "Always Allow" and later starts are silent. macOS ties that answer to the
+  exact binary, so it is asked again once after every upgrade and after every
+  build from source.
+- Nothing limits how many passwords a client may try, and there is no delay or
+  lockout (F-108). Never expose the port to the internet.
+- The menu-bar icon does not show whether a password is required.
+
 ## [0.1.2] — 2026-10-21
 
 Three ways the picture could freeze for good are fixed, a double click is a
@@ -181,7 +225,8 @@ the warnings before exposing it to anything.
   carrying two patches that are not upstream yet: the middle mouse button, and
   tolerating queued data during reactivation.
 
-[Unreleased]: https://github.com/DawidAdamski/mac-rdp-server/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/DawidAdamski/mac-rdp-server/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/DawidAdamski/mac-rdp-server/compare/v0.1.2...v0.2.0
 [0.1.2]: https://github.com/DawidAdamski/mac-rdp-server/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/DawidAdamski/mac-rdp-server/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/DawidAdamski/mac-rdp-server/releases/tag/v0.1.0

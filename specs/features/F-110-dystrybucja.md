@@ -559,3 +559,35 @@ komendami: `specs/testy-reczne.md` §Blok E.
 5. ~~**Settings → Security → Private vulnerability reporting**~~ — **zrobione**;
 6. ~~opis repozytorium (`description`, `homepage`, `topics`)~~ — **zrobione
    2026-10-13 przez właściciela**.
+
+## Poprawka 2026-12-15 — po F-101 (Draft, czeka na approve właściciela)
+
+**Powód.** F-110.5, F-110.10 i AC-10 każą mówić, że serwer **nie ma
+uwierzytelniania**. Od F-101 (zaimplementowane 2026-10-21) to nieprawda:
+hasło jest opcjonalne tylko na loopbacku, a adres nie-loopback bez hasła nie
+wstaje. Dosłowne trzymanie się tych wymagań zmusza dokumentację wydania 0.2.0
+do kłamstwa, więc zmiana idzie przez spec, nie po cichu w tekstach.
+
+Proponowane brzmienie (zastępuje dotychczasowe po approve):
+
+- **F-110.5** (MUST) Formuła MUSI wypisać `caveats` zawierające: dwa
+  uprawnienia do nadania (Screen Recording, Accessibility), ścieżkę do pliku
+  konfiguracyjnego, **zasadę uwierzytelniania (bez hasła tylko loopback,
+  poza nim wymagane hasło, polecenie `--set-password`), uprzedzenie
+  o okienku Keychaina po instalacji i po każdym `brew upgrade` (F-101 §7
+  pkt 1) oraz brak ograniczenia prób (F-108)**, a także zdanie z F-110.13
+  o ponownym nadaniu uprawnień po aktualizacji. Reszta bez zmian.
+- **F-110.10** (MUST) `SECURITY.md` MUSI mówić wprost: **kiedy** serwer
+  wymaga hasła, a kiedy nie (loopback bez `auth_user`), że konto RDP nie jest
+  kontem macOS, że nic jeszcze nie ogranicza zgadywania hasła (F-108), że
+  wersje przed 0.2.0 nie miały uwierzytelniania w ogóle, oraz że nie wolno
+  wystawiać serwera do internetu ani przekierowywać portu. MUSI też podawać
+  kanał zgłaszania podatności.
+- **AC-10** `SECURITY.md` i README mówią, **kiedy** wymagane jest hasło
+  i jakie są jego ograniczenia, w miejscu, którego nie da się przeoczyć — nie
+  w przypisie na końcu.
+
+Teksty w repo (`SECURITY.md`, README, `caveats`, `tap-README.md`, stopka
+`release-notes.sh`, przykładowy `mac-rdp-server.toml`) są przygotowane pod to
+brzmienie w tym samym commicie. Przy okazji realizują kandydata z F-101 §8
+(uprzedzenie o okienku Keychaina w README) — on też czeka na tę samą decyzję.

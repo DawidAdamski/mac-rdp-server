@@ -68,10 +68,15 @@ class MacRdpServer < Formula
 
   def caveats
     <<~EOS
-      THIS SERVER HAS NO AUTHENTICATION. Anything that reaches the port gets
-      this Mac's screen, mouse and keyboard. It listens on 127.0.0.1 by
-      default, which keeps it on this machine. Read the security notes before
-      changing that, and never forward the port from the internet:
+      It listens on 127.0.0.1 by default, which keeps it on this machine and
+      needs no password. Any other address refuses to start until an RDP
+      password is set (it is stored in the Keychain, never in a file):
+        mac-rdp-server --auth-user rdp --set-password
+        mac-rdp-server --auth-user rdp --bind-addr 0.0.0.0
+      The first start with a password, and the first after every
+      `brew upgrade`, shows a Keychain dialog: click "Always Allow".
+      Nothing limits password guessing yet. Read the security notes, and
+      never forward the port from the internet:
         https://github.com/DawidAdamski/mac-rdp-server/blob/main/SECURITY.md
 
       Two macOS permissions have to be granted by hand, in

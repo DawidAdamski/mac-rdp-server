@@ -11,10 +11,16 @@
 
 # Who may connect. 127.0.0.1 means "only this Mac" and is the default.
 #
-# WARNING: there is no authentication. "0.0.0.0" lets every device on your
-# network take over this Mac without being asked for anything. See SECURITY.md
-# and prefer an SSH tunnel.
+# Any address other than loopback refuses to start unless `auth_user` is set
+# and its password is in the Keychain. See SECURITY.md, and prefer an SSH
+# tunnel on a network you do not fully trust.
 bind_addr = "127.0.0.1"
+
+# RDP user name whose password every client must give before it sees the
+# desktop. Not your macOS account. Store the password once with
+#   mac-rdp-server --auth-user rdp --set-password
+# The password itself never goes in this file: it lives in the Keychain.
+# auth_user = "rdp"
 
 # TCP port. 3389 is the RDP default, so clients need no port in the address.
 port = 3389

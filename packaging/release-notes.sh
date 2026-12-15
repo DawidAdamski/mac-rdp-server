@@ -54,6 +54,7 @@ a permission to the exact binary, so this version is a different program to it.
 The old entry stays in the list and can still look switched on — select it,
 remove it with the minus button, add the current one, and restart the server.
 
-Read [SECURITY.md](SECURITY.md) before changing `--bind-addr`: **this server
-has no authentication.**
+Read [SECURITY.md](SECURITY.md) before changing `--bind-addr`. Since 0.2.0 any
+address other than loopback **requires a password** (`--auth-user NAME
+--set-password`), and nothing yet limits how many passwords a client may try.
 WARNING

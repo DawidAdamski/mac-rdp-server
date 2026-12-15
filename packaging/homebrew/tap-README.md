@@ -23,10 +23,12 @@ mac-rdp-server
 ```
 
 > [!WARNING]
-> **The server has no authentication.** It listens on `127.0.0.1` by default,
-> which keeps it on your own Mac. Read
+> **Only loopback works without a password.** The server listens on
+> `127.0.0.1` by default, which keeps it on your own Mac. Any other address
+> refuses to start until you set an RDP password with
+> `mac-rdp-server --auth-user NAME --set-password`. Read
 > [SECURITY.md](https://github.com/DawidAdamski/mac-rdp-server/blob/main/SECURITY.md)
-> before changing that.
+> before changing the address.
 
 The formula here is generated at release time from
 `packaging/homebrew/mac-rdp-server.rb` in the main repository. An edit made in

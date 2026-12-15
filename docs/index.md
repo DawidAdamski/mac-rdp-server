@@ -11,10 +11,11 @@ on its keyboard.
 
 > **⚠️ Warning**
 >
-> **There is no authentication.** Anything that can reach the port gets your
-> screen and your keyboard. The default binding is `127.0.0.1`, which keeps it
-> on this Mac. Read [SECURITY.md](security.html) **before** you change that, and
-> never forward the port from the internet.
+> **A password is optional on `127.0.0.1` and required everywhere else.** The
+> default binding keeps the server on this Mac, with no password. Any other
+> address refuses to start until you set one (from 0.2.0; earlier releases had
+> no authentication at all). Read [SECURITY.md](security.html) **before** you
+> change the binding, and never forward the port from the internet.
 
 ## What it is
 
@@ -31,7 +32,9 @@ on its keyboard.
 
 - **Not multi-user.** It shares the screen of the logged-in user, like screen
   sharing, not a separate session per client like Windows Terminal Services.
-- **Not authenticated** (yet — that is wave 4 in [`specs/waves.md`](https://github.com/DawidAdamski/mac-rdp-server/blob/main/specs/waves.md)).
+- **Not hardened.** There is one RDP account with one password, and nothing
+  yet limits how many passwords a client may try (F-108, wave 4 in
+  [`specs/waves.md`](https://github.com/DawidAdamski/mac-rdp-server/blob/main/specs/waves.md)).
 - **Not a drop-in replacement for Apple Screen Sharing.** It exists because
   RDP clients are everywhere and VNC clients on Windows are not.
 - **Not finished.** See [what does not work yet](#what-does-not-work-yet).
@@ -138,15 +141,33 @@ That listens on `127.0.0.1:3389`, captures display 0 and generates a
 self-signed TLS certificate in `~/Library/Application Support/mac-rdp-server/`
 on first run.
 
-To let other machines on your network connect:
+To let other machines on your network connect, set a password first, then
+listen on every interface:
 
 ```sh
-mac-rdp-server --bind-addr 0.0.0.0
+mac-rdp-server --auth-user rdp --set-password   # asks for the password, stores it, exits
+mac-rdp-server --auth-user rdp --bind-addr 0.0.0.0
 ```
 
-**Read [SECURITY.md](security.html) first.** There is no password: on
-`0.0.0.0`, every device on your Wi-Fi can take over this Mac. On a network you
+`rdp` is an example: the user name is the RDP account, **not** your macOS
+account, and the password is a separate secret used only for this. It is read
+without echo and stored in the Keychain (service `mac-rdp-server`); there is
+deliberately no flag that takes the password itself, because that would put it
+in your shell history. The user name can live in the configuration file
+instead of the command line (`auth_user = "rdp"`).
+
+Without `--auth-user`, a non-loopback address refuses to start and says what
+to do. **Read [SECURITY.md](security.html) first** either way. On a network you
 do not fully trust, use an SSH tunnel instead and leave the binding alone.
+
+> **ℹ️ Note**
+>
+> **The first start with a password shows a Keychain dialog** asking whether
+> `mac-rdp-server` may use the item stored in your keychain. That is expected,
+> not a failure. Click **Always Allow** and
+> later starts are silent. macOS ties that permission to the exact binary, so
+> the dialog comes back once after every `brew upgrade` and after every build
+> from source.
 
 Useful while setting up:
 
@@ -192,17 +213,23 @@ server — the certificate is self-signed, which is expected and explained in
 mstsc /v:your-mac.local:3389
 ```
 
+With a password set, `mstsc` asks for the user name and password **before** it
+shows the desktop: give the `--auth-user` name and the password you stored.
+
 **macOS / iOS** — Windows App (formerly Microsoft Remote Desktop) from the App
-Store. Add a PC with the hostname `your-mac.local`, leave the user account
-empty.
+Store. Add a PC with the hostname `your-mac.local`. With a password set, add a
+user account with the same name and password; without one, leave it empty.
 
 **Linux** — FreeRDP:
 
 ```sh
-xfreerdp /v:your-mac.local:3389 /cert:ignore -nla
+xfreerdp /v:your-mac.local:3389 /cert:ignore -nla            # no password set
+xfreerdp /v:your-mac.local:3389 /cert:ignore /u:rdp          # password set: asks for it
 ```
 
-`-nla` matters: the server offers TLS only, not Network Level Authentication.
+With a password set the server requires Network Level Authentication
+(CredSSP), so `-nla` must go; without one it offers TLS only, so `-nla` must
+stay.
 
 ## Configuration
 
@@ -218,6 +245,7 @@ display   = 0          # index, in the order `mac-rdp-server` logs at startup
 max_fps   = 30
 log_level = "info"
 encoder   = "damage"   # "damage" sends only what changed, "full" sends whole frames
+# auth_user = "rdp"    # require this user's password; never put the password here
 ```
 
 Precedence is **command line > the file named by `--config` > that default
@@ -249,7 +277,8 @@ INFO starting mac-rdp-server config=built-in defaults addr=127.0.0.1:3389 ...
 
 | | |
 |---|---|
-| Authentication | Not implemented — F-101, wave 4 |
+| Limiting password attempts | A client may try passwords without delay or lockout — F-108, wave 4 |
+| Password with the menu-bar icon | The menu does not show whether a password is required; `--auth-user` and the configuration file still apply |
 | Clipboard | Not implemented; copy and paste do not cross the connection — F-102, wave 6 |
 | Audio | Not implemented — F-103, wave 7 |
 | Several Mac displays at once | One display per connection, chosen with `--display` — F-105 |
